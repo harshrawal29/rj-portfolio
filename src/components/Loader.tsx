@@ -29,19 +29,13 @@ function Loader({ onComplete }: LoaderProps) {
     const container = containerRef.current
     if (!container) return
 
-    const preloadPromises = SHOWCASE_IMAGES.map(
-      (src) =>
-        new Promise<void>((resolve) => {
-          const img = new Image()
-          img.onload = () => resolve()
-          img.onerror = () => resolve()
-          img.src = src
-        })
-    )
-
-    Promise.all(preloadPromises).then(() => {
-      runAnimation(container, onComplete)
+    // Preload showcase images in the background so the intro never blocks on a black screen
+    SHOWCASE_IMAGES.forEach((src) => {
+      const img = new Image()
+      img.src = src
     })
+
+    runAnimation(container, onComplete)
   }, [onComplete])
 
   return (
@@ -166,9 +160,9 @@ function runAnimation(container: HTMLDivElement, onComplete: () => void) {
     // ── Stage 1 — Eyebrow ────────────────────────────────────
     tl.to('.intro-eyebrow', {
       opacity: 1,
-      duration: 0.8,
+      duration: 0.7,
       ease: 'power2.out',
-    }, '+=0.3')
+    }, '+=0.1')
 
     tl.to({}, { duration: 0.5 })
 
