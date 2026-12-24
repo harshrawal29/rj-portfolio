@@ -5,17 +5,17 @@ type LoaderProps = {
   onComplete: () => void
 }
 
-// Curated project images: Album Covers, Packaging, Branding, Mockups
+// Optimized collage thumbnails (originals kept intact for project pages)
 export const SHOWCASE_IMAGES = [
-  '/projects/muskarao-na-song/muskurao-na-final.jpg',
-  '/projects/halke-phulke-redesign/cover.png',
-  '/projects/maysha/cover.jpeg',
-  '/projects/sirhane-pe/final.jpg',
-  '/projects/thode-se-hum-tum/final.jpg',
-  '/projects/zenora-candles/cover.jpg',
-  '/projects/the-boba/can-packaging/01.jpg',
-  '/projects/halke-phulke-redesign/mockups/packaging-mockup-1.jpg',
-  '/projects/the-boba/bottle-packaging/strawberry.png',
+  '/projects/showcase/01-muskurao-na.jpg',
+  '/projects/showcase/02-halke-phulke.jpg',
+  '/projects/showcase/03-maysha.jpg',
+  '/projects/showcase/04-sirhane-pe.jpg',
+  '/projects/showcase/05-thode-se-hum-tum.jpg',
+  '/projects/showcase/06-zenora.jpg',
+  '/projects/showcase/07-boba-can.jpg',
+  '/projects/showcase/08-halke-phulke-mockup.jpg',
+  '/projects/showcase/09-boba-bottle.jpg',
 ]
 
 function Loader({ onComplete }: LoaderProps) {
