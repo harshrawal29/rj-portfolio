@@ -88,10 +88,16 @@ function Loader({ onComplete }: LoaderProps) {
         style={{ mixBlendMode: 'multiply' }}
       >
         <div className="intro-mask-scaler flex flex-col items-center leading-none will-change-transform transform-gpu">
-          <h1 className="intro-name-riya text-[20vw] sm:text-[16vw] md:text-[13vw] font-semibold uppercase leading-[0.85] tracking-[-0.06em] text-white text-center">
+          <h1
+            className="intro-name-riya text-[20vw] sm:text-[16vw] md:text-[13vw] font-semibold uppercase leading-[0.85] tracking-[-0.06em] text-white text-center"
+            style={{ opacity: 0 }}
+          >
             Riya
           </h1>
-          <h1 className="intro-name-jethani text-[20vw] sm:text-[16vw] md:text-[13vw] font-semibold uppercase leading-[0.85] tracking-[-0.06em] text-white text-center">
+          <h1
+            className="intro-name-jethani text-[20vw] sm:text-[16vw] md:text-[13vw] font-semibold uppercase leading-[0.85] tracking-[-0.06em] text-white text-center"
+            style={{ opacity: 0 }}
+          >
             Jethani
           </h1>
         </div>
@@ -100,10 +106,16 @@ function Loader({ onComplete }: LoaderProps) {
       {/* Solid White Text — Stage 2 */}
       <div className="absolute inset-0 flex items-center justify-center z-[4] pointer-events-none">
         <div className="intro-solid-scaler flex flex-col items-center leading-none will-change-transform transform-gpu">
-          <h1 className="intro-name-riya text-[20vw] sm:text-[16vw] md:text-[13vw] font-semibold uppercase leading-[0.85] tracking-[-0.06em] text-white text-center">
+          <h1
+            className="intro-name-riya text-[20vw] sm:text-[16vw] md:text-[13vw] font-semibold uppercase leading-[0.85] tracking-[-0.06em] text-white text-center"
+            style={{ opacity: 0 }}
+          >
             Riya
           </h1>
-          <h1 className="intro-name-jethani text-[20vw] sm:text-[16vw] md:text-[13vw] font-semibold uppercase leading-[0.85] tracking-[-0.06em] text-white text-center">
+          <h1
+            className="intro-name-jethani text-[20vw] sm:text-[16vw] md:text-[13vw] font-semibold uppercase leading-[0.85] tracking-[-0.06em] text-white text-center"
+            style={{ opacity: 0 }}
+          >
             Jethani
           </h1>
         </div>
@@ -111,7 +123,10 @@ function Loader({ onComplete }: LoaderProps) {
 
       {/* Eyebrow */}
       <div className="absolute inset-0 flex items-center justify-center z-[5] pointer-events-none">
-        <span className="intro-eyebrow absolute text-[10px] sm:text-xs font-medium uppercase tracking-[0.5em] text-white/60">
+        <span
+          className="intro-eyebrow absolute text-xs sm:text-sm font-medium uppercase tracking-[0.5em] text-white/70"
+          style={{ opacity: 0 }}
+        >
           Select Visual Worlds
         </span>
       </div>
@@ -150,7 +165,7 @@ function runAnimation(container: HTMLDivElement, onComplete: () => void) {
 
     // ── Stage 1 — Eyebrow ────────────────────────────────────
     tl.to('.intro-eyebrow', {
-      opacity: 0.5,
+      opacity: 1,
       duration: 0.8,
       ease: 'power2.out',
     }, '+=0.3')

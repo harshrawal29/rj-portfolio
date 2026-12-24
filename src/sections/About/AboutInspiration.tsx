@@ -187,17 +187,37 @@ function AboutInspiration() {
             </div>
           </div>
 
-          <div className="group relative aspect-[4/3] w-full flex-1 overflow-hidden bg-black/5 md:aspect-[4/5]" data-cursor="view">
+          <div
+            className="group relative aspect-[4/3] w-full flex-1 cursor-pointer overflow-hidden bg-black/5 md:aspect-[4/5]"
+            data-cursor="view"
+            onClick={(e) => {
+              e.preventDefault()
+              const imageEls = Array.from(
+                e.currentTarget.querySelectorAll<HTMLElement>('[data-inspiration-image]')
+              )
+              if (imageEls.length === 0) return
+
+              let activeEl = imageEls[0]
+              let maxOpacity = -1
+
+              for (const el of imageEls) {
+                const opacity = parseFloat(window.getComputedStyle(el).opacity || '0')
+                if (opacity > maxOpacity) {
+                  maxOpacity = opacity
+                  activeEl = el
+                }
+              }
+
+              const slug = activeEl.dataset.slug
+              if (slug) handleNavigation(slug)
+            }}
+          >
             {inspirations.map((item, index) => (
               <div
                 key={item.title}
                 data-inspiration-image
                 data-slug={item.slug}
-                onClick={(e) => {
-                  e.preventDefault()
-                  handleNavigation(item.slug)
-                }}
-                className="absolute inset-0 h-full w-full cursor-pointer origin-center will-change-transform"
+                className="pointer-events-none absolute inset-0 h-full w-full origin-center will-change-transform"
                 style={{
                   opacity: index === 0 ? 1 : 0,
                   transform: index === 0 ? 'scale(1)' : 'scale(1.05)',
