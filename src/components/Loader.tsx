@@ -29,13 +29,27 @@ function Loader({ onComplete }: LoaderProps) {
     const container = containerRef.current
     if (!container) return
 
-    // Preload showcase images in the background so the intro never blocks on a black screen
-    SHOWCASE_IMAGES.forEach((src) => {
-      const img = new Image()
-      img.src = src
-    })
+    // Preload + decode images in parallel so the collage never lags on reveal
+    const preloadPromise = Promise.race([
+      Promise.all(
+        SHOWCASE_IMAGES.map(
+          (src) =>
+            new Promise<void>((resolve) => {
+              const img = new Image()
+              img.src = src
+              if (img.decode) {
+                img.decode().then(() => resolve()).catch(() => resolve())
+              } else {
+                img.onload = () => resolve()
+                img.onerror = () => resolve()
+              }
+            })
+        )
+      ),
+      new Promise<void>((resolve) => window.setTimeout(resolve, 4000)),
+    ])
 
-    runAnimation(container, onComplete)
+    runAnimation(container, preloadPromise, onComplete)
   }, [onComplete])
 
   return (
@@ -128,22 +142,18 @@ function Loader({ onComplete }: LoaderProps) {
   )
 }
 
-function runAnimation(container: HTMLDivElement, onComplete: () => void) {
+function runAnimation(
+  container: HTMLDivElement,
+  preloadPromise: Promise<unknown>,
+  onComplete: () => void
+) {
   const ctx = gsap.context(() => {
-    const tl = gsap.timeline({
-      onComplete: () => {
-        onComplete()
-      },
-    })
-
     // ── Initial state ──────────────────────────────────────────
     gsap.set('.intro-eyebrow', { opacity: 0 })
-    gsap.set('.intro-name-line', { opacity: 0, y: 50 })
     gsap.set('.intro-name-riya', {
       opacity: 0,
       y: -120,
     })
-
     gsap.set('.intro-name-jethani', {
       opacity: 0,
       y: 120,
@@ -157,98 +167,102 @@ function runAnimation(container: HTMLDivElement, onComplete: () => void) {
     })
     gsap.set('.intro-multiply-mask', { opacity: 1 })
 
-    // ── Stage 1 — Eyebrow ────────────────────────────────────
-    tl.to('.intro-eyebrow', {
-      opacity: 1,
-      duration: 0.7,
-      ease: 'power2.out',
-    }, '+=0.1')
-
-    tl.to({}, { duration: 0.5 })
-
-    // ── Stage 2 — Name reveal ────────────────────────────────
-    tl.to('.intro-name-line', {
-      opacity: 1,
-      y: 0,
-      duration: 1.2,
-      stagger: 0.2,
-      ease: 'power3.out',
+    // ── Phase 1 — Show eyebrow immediately while images load ───
+    const eyebrowReady = new Promise<void>((resolve) => {
+      gsap.to('.intro-eyebrow', {
+        opacity: 1,
+        duration: 0.7,
+        delay: 0.1,
+        ease: 'power2.out',
+        onComplete: () => {
+          gsap.delayedCall(0.35, resolve)
+        },
+      })
     })
 
-    // Fade out eyebrow first
-    tl.to('.intro-eyebrow', {
-      opacity: 0,
-      scale: 1.2,
-      duration: 0.8,
-      ease: 'power2.inOut',
+    // ── Phase 2 — Once eyebrow is shown AND images are decoded ─
+    Promise.all([eyebrowReady, preloadPromise]).then(() => {
+      const tl = gsap.timeline({
+        onComplete: () => {
+          onComplete()
+        },
+      })
+
+      // Fade out eyebrow first
+      tl.to('.intro-eyebrow', {
+        opacity: 0,
+        scale: 1.2,
+        duration: 0.7,
+        ease: 'power2.inOut',
+      })
+
+      // Small pause
+      tl.to({}, { duration: 0.2 })
+
+      // RIYA from top
+      tl.to('.intro-name-riya', {
+        opacity: 1,
+        y: 0,
+        duration: 1.2,
+        ease: 'power4.out',
+      })
+
+      // JETHANI from bottom
+      tl.to('.intro-name-jethani', {
+        opacity: 1,
+        y: 0,
+        duration: 1.2,
+        ease: 'power4.out',
+      }, '<0')
+
+      tl.to({}, { duration: 0.6 })
+
+      // ── Stage 3 — Images fill the letters ────────────────────
+      // Hide text
+      tl.to('.intro-solid-scaler', {
+        opacity: 0,
+        duration: 0.8,
+        ease: 'power2.inOut',
+      })
+
+      // Reveal collage container
+      tl.to('.intro-collage', {
+        opacity: 1,
+        duration: 0.3,
+      }, '<')
+
+      // Images assemble into place
+      tl.to('.collage-item', {
+        scale: 1,
+        rotation: 0,
+        x: 0,
+        y: 0,
+        stagger: 0.08,
+        duration: 1.4,
+        ease: 'power4.out',
+      }, '<')
+
+      // ── Stage 4 — Text scales up, collage emerges behind ─────
+      tl.to('.intro-collage', {
+        scale: 1.15,
+        duration: 2,
+        ease: 'power2.inOut',
+      }, '-=0.3')
+
+      tl.to(['.intro-mask-scaler', '.intro-solid-scaler'], {
+        scale: 18,
+        duration: 2,
+        ease: 'power4.inOut',
+      }, '<')
+
+      tl.to('.intro-multiply-mask', {
+        opacity: 0,
+        duration: 1.2,
+        ease: 'power2.inOut',
+      }, '<0.8')
+
+      tl.to({}, { duration: 0.4 })
     })
-
-    // Small pause
-    tl.to({}, { duration: 0.2 })
-
-    // RIYA from top
-    tl.to('.intro-name-riya', {
-      opacity: 1,
-      y: 0,
-      duration: 1.2,
-      ease: 'power4.out',
-    })
-
-    // JETHANI from bottom
-    tl.to('.intro-name-jethani', {
-      opacity: 1,
-      y: 0,
-      duration: 1.2,
-      ease: 'power4.out',
-    }, '<0')
-
-    tl.to({}, { duration: 0.6 })
-
-    // ── Stage 3 — Images fill the letters ────────────────────
-    // Hide text
-    tl.to('.intro-solid-scaler', {
-      opacity: 0,
-      duration: 0.8,
-      ease: 'power2.inOut',
-    })
-
-    // Reveal collage container
-    tl.to('.intro-collage', {
-      opacity: 1,
-      duration: 0.3,
-    }, '<')
-
-    // Images assemble into place
-    tl.to('.collage-item', {
-      scale: 1,
-      rotation: 0,
-      x: 0,
-      y: 0,
-      stagger: 0.08,
-      duration: 1.4,
-      ease: 'power4.out',
-    }, '<')
-
-    // ── Stage 4 — Text scales up, collage emerges behind ─────
-    tl.to('.intro-collage', {
-      scale: 1.15,
-      duration: 2,
-      ease: 'power2.inOut',
-    }, '-=0.3')
-
-    tl.to(['.intro-mask-scaler', '.intro-solid-scaler'], {
-      scale: 18,
-      duration: 2,
-      ease: 'power4.inOut',
-    }, '<')
-
-    tl.to('.intro-multiply-mask', {
-      opacity: 0,
-      duration: 1.2,
-      ease: 'power2.inOut',
-    }, '<0.8')
-
-    tl.to({}, { duration: 0.4 })
 
     // No Stage 5 fade-out here. We just unmount instantly and let HeroSection take over seamlessly.
   }, container)
