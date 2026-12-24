@@ -76,9 +76,19 @@ export async function getProjectBySlug(slug: string): Promise<Project | null> {
         const { _key, _type, ...rest } = block
         
         // Convert portable text to HTML strings for text fields
-        if (Array.isArray(rest.body)) rest.body = toHTML(rest.body)
-        if (Array.isArray(rest.bodyRight)) rest.bodyRight = toHTML(rest.bodyRight)
-        if (Array.isArray(rest.text)) rest.text = toHTML(rest.text)
+        const htmlOptions = {
+          components: {
+            marks: {
+              textColor: ({ children, value }: { children: string; value?: { color?: string } }) => {
+                const color = value?.color?.trim().replace(/"/g, '&quot;')
+                return color ? `<span style="color: ${color}">${children}</span>` : children
+              },
+            },
+          },
+        }
+        if (Array.isArray(rest.body)) rest.body = toHTML(rest.body, htmlOptions)
+        if (Array.isArray(rest.bodyRight)) rest.bodyRight = toHTML(rest.bodyRight, htmlOptions)
+        if (Array.isArray(rest.text)) rest.text = toHTML(rest.text, htmlOptions)
         if (Array.isArray(rest.steps)) {
           rest.steps = rest.steps.map((step: any) => {
             if (Array.isArray(step.description)) step.description = toHTML(step.description)

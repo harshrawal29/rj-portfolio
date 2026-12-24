@@ -1,4 +1,5 @@
 import {defineField, defineType} from 'sanity'
+import {TextColorAnnotation, TextColorIcon} from './textColorAnnotation'
 
 // Shared background color field for all blocks
 const backgroundColorField = defineField({
@@ -276,7 +277,44 @@ export const statementBlock = defineType({
       name: 'text',
       title: 'Statement Text',
       type: 'array',
-      of: [{type: 'block'}],
+      of: [
+        {
+          type: 'block',
+          marks: {
+            annotations: [
+              {
+                name: 'link',
+                type: 'object',
+                title: 'Link',
+                fields: [
+                  {
+                    name: 'href',
+                    type: 'url',
+                    title: 'URL',
+                  },
+                ],
+              },
+              {
+                name: 'textColor',
+                type: 'object',
+                title: 'Text Color',
+                icon: TextColorIcon,
+                components: {
+                  annotation: TextColorAnnotation,
+                },
+                fields: [
+                  {
+                    name: 'color',
+                    type: 'string',
+                    title: 'Color',
+                    description: 'CSS color value (e.g., #ffffff, #111111, #ff5722, rgba(0,0,0,0.8))',
+                  },
+                ],
+              },
+            ],
+          },
+        },
+      ],
       validation: (rule) => rule.required(),
     }),
   ],
